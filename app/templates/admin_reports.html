@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2><i class="fas fa-chart-bar"></i> System Reports</h2>
+        <p class="text-muted">Comprehensive analytics and reports for the QuickDesk system</p>
+    </div>
+</div>
+
+<!-- Report Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ reports.total_tickets }}</h4>
+                <p class="mb-0">Total Tickets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ reports.resolution_rate }}%</h4>
+                <p class="mb-0">Resolution Rate</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ reports.avg_resolution_time }}</h4>
+                <p class="mb-0">Avg Resolution Time</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h4>{{ reports.urgent_tickets }}</h4>
+                <p class="mb-0">Urgent Tickets</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tickets by Status -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Tickets by Status</h5>
+            </div>
+            <div class="card-body">
+                {% for status, count in reports.tickets_by_status.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ status.replace('_', ' ').title() }}</span>
+                    <span class="badge bg-{{ 'danger' if status == 'OPEN' else 'warning' if status == 'IN_PROGRESS' else 'success' if status == 'RESOLVED' else 'secondary' }}">
+                        {{ count }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Tickets by Category -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-tags"></i> Tickets by Category</h5>
+            </div>
+            <div class="card-body">
+                {% for category, count in reports.tickets_by_category.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ category.replace('_', ' ').title() }}</span>
+                    <span class="badge bg-secondary">{{ count }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tickets by Urgency -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Tickets by Urgency</h5>
+            </div>
+            <div class="card-body">
+                {% for urgency, count in reports.tickets_by_urgency.items() %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span>{{ urgency.title() }}</span>
+                    <span class="badge bg-{{ 'danger' if urgency == 'URGENT' else 'warning' if urgency == 'HIGH' else 'info' if urgency == 'MEDIUM' else 'success' }}">
+                        {{ count }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Busiest Hostel Blocks -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-building"></i> Busiest Hostel Blocks</h5>
+            </div>
+            <div class="card-body">
+                {% if reports.busiest_hostel_blocks %}
+                    {% for block, count in reports.busiest_hostel_blocks.items() %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ block }}</span>
+                        <span class="badge bg-primary">{{ count }} tickets</span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No hostel block data available</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Trends -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="fas fa-chart-line"></i> System Overview</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6>Most Common Issues:</h6>
+                        <ul class="list-unstyled">
+                            {% for category, count in reports.tickets_by_category.items() %}
+                                {% if loop.index <= 3 %}
+                                <li><small>{{ loop.index }}. {{ category.replace('_', ' ').title() }} ({{ count }})</small></li>
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>System Health:</h6>
+                        <p><small>
+                            <i class="fas fa-circle text-{{ 'success' if reports.resolution_rate > 80 else 'warning' if reports.resolution_rate > 60 else 'danger' }}"></i>
+                            Resolution Rate: {{ reports.resolution_rate }}%
+                        </small></p>
+                        <p><small>
+                            <i class="fas fa-circle text-{{ 'success' if reports.urgent_tickets < 5 else 'warning' if reports.urgent_tickets < 10 else 'danger' }}"></i>
+                            Urgent Tickets: {{ reports.urgent_tickets }}
+                        </small></p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6>Quick Actions:</h6>
+                        <a href="{{ url_for('admin.admin_dashboard') }}" class="btn btn-sm btn-outline-primary mb-1 d-block">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('admin.manage_users') }}" class="btn btn-sm btn-outline-info mb-1 d-block">
+                            <i class="fas fa-users"></i> Manage Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

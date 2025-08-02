@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white text-center">
+                <h4><i class="fas fa-user-plus"></i> Register for QuickDesk</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        {{ form.username.label(class="form-label") }}
+                        {{ form.username(class="form-control") }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.username.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.email.label(class="form-label") }}
+                        {{ form.email(class="form-control") }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.email.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.password.label(class="form-label") }}
+                        {{ form.password(class="form-control") }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.password.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Password must be at least 6 characters long.</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        {{ form.role.label(class="form-label") }}
+                        {{ form.role(class="form-select", id="roleSelect") }}
+                        {% if form.role.errors %}
+                            <div class="text-danger small">
+                                {% for error in form.role.errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <div class="form-text">Choose your role in the system.</div>
+                    </div>
+                    
+                    <div id="studentFields">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.room_number.label(class="form-label") }}
+                                    {{ form.room_number(class="form-control", placeholder="e.g., A101") }}
+                                    {% if form.room_number.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.room_number.errors %}
+                                                <div>{{ error }}</div>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    {{ form.hostel_block.label(class="form-label") }}
+                                    {{ form.hostel_block(class="form-control", placeholder="e.g., Block A") }}
+                                    {% if form.hostel_block.errors %}
+                                        <div class="text-danger small">
+                                            {% for error in form.hostel_block.errors %}
+                                                <div>{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-success") }}
+                    </div>
+                </form>
+            </div>
+            <div class="card-footer text-center">
+                <small class="text-muted">
+                    Already have an account? 
+                    <a href="{{ url_for('user.login') }}">Login here</a>
+                </small>
+            </div>
+        </div>
+        
+        <!-- Registration Info -->
+        <div class="card mt-3 bg-light">
+            <div class="card-body">
+                <h6 class="card-title"><i class="fas fa-info-circle"></i> Registration Information:</h6>
+                <small>
+                    <div id="studentInfo">
+                        <strong>For Students:</strong>
+                        <ul class="mb-2">
+                            <li>Enter your hostel room number (e.g., A101, B205)</li>
+                            <li>Specify your hostel block (e.g., Block A, Block B)</li>
+                        </ul>
+                    </div>
+                    <div id="adminInfo" style="display: none;">
+                        <strong>For Administrators:</strong>
+                        <ul class="mb-2">
+                            <li>You will have full system access</li>
+                            <li>Can manage all tickets and users</li>
+                            <li>No room/hostel information required</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <strong>General:</strong>
+                        <ul class="mb-0">
+                            <li>Use a valid email address for notifications</li>
+                            <li>Choose a secure password (minimum 6 characters)</li>
+                            <li>Username must be unique and 4-25 characters long</li>
+                        </ul>
+                    </div>
+                </small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Benefits Section -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h4 class="text-center mb-4">Why Register with QuickDesk?</h4>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center">
+            <i class="fas fa-ticket-alt fa-3x text-primary mb-3"></i>
+            <h6>Easy Ticket Creation</h6>
+            <p class="text-muted small">Quickly report hostel issues and track their progress</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center">
+            <i class="fas fa-bell fa-3x text-warning mb-3"></i>
+            <h6>Real-time Updates</h6>
+            <p class="text-muted small">Get notified when your tickets are updated or resolved</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center">
+            <i class="fas fa-history fa-3x text-info mb-3"></i>
+            <h6>Ticket History</h6>
+            <p class="text-muted small">View all your past complaints and their resolutions</p>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="text-center">
+            <i class="fas fa-users fa-3x text-success mb-3"></i>
+            <h6>Support Team</h6>
+            <p class="text-muted small">Connect directly with hostel support staff</p>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const roleSelect = document.getElementById('roleSelect');
+    const studentFields = document.getElementById('studentFields');
+    const studentInfo = document.getElementById('studentInfo');
+    const adminInfo = document.getElementById('adminInfo');
+    const roomNumberField = document.querySelector('#room_number');
+    const hostelBlockField = document.querySelector('#hostel_block');
+    
+    function toggleFields() {
+        if (roleSelect.value === 'admin') {
+            studentFields.style.display = 'none';
+            studentInfo.style.display = 'none';
+            adminInfo.style.display = 'block';
+            // Remove required attribute for admin registration
+            if (roomNumberField) roomNumberField.removeAttribute('required');
+            if (hostelBlockField) hostelBlockField.removeAttribute('required');
+        } else {
+            studentFields.style.display = 'block';
+            studentInfo.style.display = 'block';
+            adminInfo.style.display = 'none';
+            // Add required attribute for student registration
+            if (roomNumberField) roomNumberField.setAttribute('required', 'required');
+            if (hostelBlockField) hostelBlockField.setAttribute('required', 'required');
+        }
+    }
+    
+    // Initialize on page load
+    toggleFields();
+    
+    // Handle role change
+    roleSelect.addEventListener('change', toggleFields);
+});
+</script>
+
+{% endblock %}

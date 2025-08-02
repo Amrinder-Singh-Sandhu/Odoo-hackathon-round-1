@@ -1,0 +1,233 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-headset"></i> Support Agent Dashboard</h2>
+    <a href="{{ url_for('agent.view_all_tickets') }}" class="btn btn-outline-primary">
+        <i class="fas fa-list"></i> View All Tickets
+    </a>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-2">
+        <div class="card stats-card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ stats.total }}</h4>
+                <p class="mb-0">Total Tickets</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stats-card bg-danger text-white">
+            <div class="card-body text-center">
+                <h4>{{ stats.open }}</h4>
+                <p class="mb-0">Open</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stats-card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ stats.in_progress }}</h4>
+                <p class="mb-0">In Progress</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stats-card bg-dark text-white">
+            <div class="card-body text-center">
+                <h4>{{ stats.urgent }}</h4>
+                <p class="mb-0">Urgent</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card stats-card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ stats.resolved_today }}</h4>
+                <p class="mb-0">Resolved Today</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Urgent Tickets Section -->
+{% if urgent_tickets %}
+<div class="card mb-4 border-danger">
+    <div class="card-header bg-danger text-white">
+        <h5 class="mb-0"><i class="fas fa-fire"></i> Urgent Tickets - Immediate Action Required</h5>
+    </div>
+    <div class="card-body">
+        {% for ticket in urgent_tickets %}
+            <div class="card mb-2 urgency-urgent">
+                <div class="card-body py-2">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h6 class="mb-1">
+                                <a href="{{ url_for('agent.view_ticket', ticket_id=ticket.ticket_id) }}" class="text-decoration-none">
+                                    #{{ ticket.ticket_id }} - {{ ticket.subject }}
+                                </a>
+                            </h6>
+                            <small class="text-muted">{{ ticket.description[:80] }}{% if ticket.description|length > 80 %}...{% endif %}</small>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="badge bg-secondary">{{ ticket.category.name.replace('_', ' ').title() }}</span>
+                            <br><small class="text-muted">{{ ticket.created_at.strftime('%H:%M') }}</small>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="{{ url_for('agent.assign_ticket', ticket_id=ticket.ticket_id) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-user-check"></i> Assign
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Open Tickets -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-folder-open"></i> Open Tickets ({{ open_tickets|length }})</h6>
+            </div>
+            <div class="card-body">
+                {% if open_tickets %}
+                    {% for ticket in open_tickets[:5] %}
+                        <div class="card mb-2 urgency-{{ ticket.urgency.value }}">
+                            <div class="card-body py-2">
+                                <h6 class="card-title mb-1">
+                                    <a href="{{ url_for('agent.view_ticket', ticket_id=ticket.ticket_id) }}" class="text-decoration-none">
+                                        #{{ ticket.ticket_id }} - {{ ticket.subject }}
+                                    </a>
+                                </h6>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-secondary">{{ ticket.category.name.replace('_', ' ').title() }}</span>
+                                        <span class="badge bg-{{ 'danger' if ticket.urgency.value == 'urgent' else 'warning' if ticket.urgency.value == 'high' else 'info' if ticket.urgency.value == 'medium' else 'success' }}">
+                                            {{ ticket.urgency.name.title() }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">{{ ticket.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    {% if open_tickets|length > 5 %}
+                        <div class="text-center">
+                            <a href="{{ url_for('agent.view_all_tickets') }}?status=open" class="btn btn-sm btn-outline-primary">
+                                View All Open Tickets ({{ open_tickets|length }})
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-center">No open tickets</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-cog"></i> In Progress ({{ in_progress_tickets|length }})</h6>
+            </div>
+            <div class="card-body">
+                {% if in_progress_tickets %}
+                    {% for ticket in in_progress_tickets[:5] %}
+                        <div class="card mb-2 urgency-{{ ticket.urgency.value }}">
+                            <div class="card-body py-2">
+                                <h6 class="card-title mb-1">
+                                    <a href="{{ url_for('agent.view_ticket', ticket_id=ticket.ticket_id) }}" class="text-decoration-none">
+                                        #{{ ticket.ticket_id }} - {{ ticket.subject }}
+                                    </a>
+                                </h6>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <span class="badge bg-secondary">{{ ticket.category.name.replace('_', ' ').title() }}</span>
+                                        <span class="badge bg-{{ 'danger' if ticket.urgency.value == 'urgent' else 'warning' if ticket.urgency.value == 'high' else 'info' if ticket.urgency.value == 'medium' else 'success' }}">
+                                            {{ ticket.urgency.name.title() }}
+                                        </span>
+                                    </div>
+                                    <small class="text-muted">{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                    {% if in_progress_tickets|length > 5 %}
+                        <div class="text-center">
+                            <a href="{{ url_for('agent.view_all_tickets') }}?status=in_progress" class="btn btn-sm btn-outline-warning">
+                                View All In Progress ({{ in_progress_tickets|length }})
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted text-center">No tickets in progress</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="card mt-4">
+    <div class="card-header">
+        <h6 class="mb-0"><i class="fas fa-clock"></i> Recent Tickets</h6>
+    </div>
+    <div class="card-body">
+        {% if recent_tickets %}
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Ticket</th>
+                            <th>Category</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in recent_tickets %}
+                            <tr class="urgency-{{ ticket.urgency.value }}">
+                                <td>
+                                    <a href="{{ url_for('agent.view_ticket', ticket_id=ticket.ticket_id) }}" class="text-decoration-none">
+                                        #{{ ticket.ticket_id }}
+                                    </a>
+                                    <br><small class="text-muted">{{ ticket.subject[:30] }}{% if ticket.subject|length > 30 %}...{% endif %}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ ticket.category.name.replace('_', ' ').title() }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if ticket.urgency.value == 'urgent' else 'warning' if ticket.urgency.value == 'high' else 'info' if ticket.urgency.value == 'medium' else 'success' }}">
+                                        {{ ticket.urgency.name.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if ticket.status.value == 'open' else 'warning' if ticket.status.value == 'in_progress' else 'success' if ticket.status.value == 'resolved' else 'secondary' }}">
+                                        {{ ticket.status.name.replace('_', ' ').title() }}
+                                    </span>
+                                </td>
+                                <td><small>{{ ticket.created_at.strftime('%m/%d %H:%M') }}</small></td>
+                                <td>
+                                    <a href="{{ url_for('agent.view_ticket', ticket_id=ticket.ticket_id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center">No recent tickets</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Ticket Details -->
+        <div class="card urgency-{{ ticket.urgency.value }}">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-ticket-alt"></i> Ticket #{{ ticket.ticket_id }}
+                    </h5>
+                    <span class="badge bg-{{ 'danger' if ticket.status.value == 'open' else 'warning' if ticket.status.value == 'in_progress' else 'success' if ticket.status.value == 'resolved' else 'secondary' }} fs-6">
+                        {{ ticket.status.name.replace('_', ' ').title() }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <h4>{{ ticket.subject }}</h4>
+                <p class="text-muted mb-3">{{ ticket.description }}</p>
+                
+                <!-- Student Information -->
+                {% if ticket_owner %}
+                <div class="alert alert-info">
+                    <h6><i class="fas fa-user"></i> Student Information:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Name:</strong> {{ ticket_owner.username }}<br>
+                            <strong>Email:</strong> {{ ticket_owner.email }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Room:</strong> {{ ticket_owner.room_number }}<br>
+                            <strong>Block:</strong> {{ ticket_owner.hostel_block }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Ticket Meta Information -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <strong>Category:</strong>
+                        <span class="badge bg-secondary ms-2">
+                            <i class="{{ ticket.category.value | replace('_', '-') | replace('room-maintenance', 'fas fa-tools') | replace('food-quality', 'fas fa-utensils') | replace('theft', 'fas fa-shield-alt') | replace('power-outage', 'fas fa-bolt') | replace('other', 'fas fa-question-circle') }}"></i>
+                            {{ ticket.category.name.replace('_', ' ').title() }}
+                        </span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Urgency:</strong>
+                        <span class="badge bg-{{ 'danger' if ticket.urgency.value == 'urgent' else 'warning' if ticket.urgency.value == 'high' else 'info' if ticket.urgency.value == 'medium' else 'success' }} ms-2">
+                            {% if ticket.urgency.value == 'urgent' %}
+                                <i class="fas fa-fire"></i>
+                            {% elif ticket.urgency.value == 'high' %}
+                                <i class="fas fa-exclamation-triangle"></i>
+                            {% elif ticket.urgency.value == 'medium' %}
+                                <i class="fas fa-exclamation-circle"></i>
+                            {% else %}
+                                <i class="fas fa-info-circle"></i>
+                            {% endif %}
+                            {{ ticket.urgency.name.title() }}
+                        </span>
+                    </div>
+                </div>
+                
+                {% if ticket.attachment and ticket.attachment.strip() %}
+                    <div class="mb-3">
+                        <strong>Attachment:</strong>
+                        <a href="{{ url_for('static', filename='uploads/' + ticket.attachment) }}" target="_blank" class="btn btn-sm btn-outline-info ms-2">
+                            <i class="fas fa-paperclip"></i> View Attachment
+                        </a>
+                    </div>
+                {% endif %}
+                
+                {% if ticket.resolution_notes %}
+                    <div class="alert alert-success">
+                        <h6><i class="fas fa-check-circle"></i> Resolution Notes:</h6>
+                        <p class="mb-0">{{ ticket.resolution_notes }}</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Comments Section -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-comments"></i> Comments & Updates</h6>
+            </div>
+            <div class="card-body">
+                {% if comments %}
+                    {% for comment in comments %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <strong>
+                                        {% set comment_author = comment_authors.get(comment.comment_id) %}
+                                        {% if comment_author %}
+                                            {{ comment_author.username }}
+                                            {% if comment_author.role.value == 'admin' %}
+                                                <span class="badge bg-danger">Admin</span>
+                                            {% elif comment_author.role.value == 'support_agent' %}
+                                                <span class="badge bg-warning">Support Agent</span>
+                                            {% else %}
+                                                <span class="badge bg-primary">Student</span>
+                                            {% endif %}
+                                        {% else %}
+                                            User
+                                        {% endif %}
+                                    </strong>
+                                </div>
+                                <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                            </div>
+                            <p class="mt-2 mb-0">{{ comment.content }}</p>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No comments yet.</p>
+                {% endif %}
+                
+                <!-- Add Comment Form -->
+                <form method="POST" action="{{ url_for('user.add_comment', ticket_id=ticket.ticket_id) }}">
+                    {{ comment_form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ comment_form.content.label(class="form-label") }}
+                        {{ comment_form.content(class="form-control", rows="3") }}
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Comment
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Sidebar -->
+    <div class="col-md-4">
+        <!-- Ticket Status Update -->
+        <div class="card">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-cogs"></i> Update Ticket Status</h6>
+            </div>
+            <div class="card-body">
+                {% if ticket.status.value == 'open' %}
+                    <a href="{{ url_for('agent.assign_ticket', ticket_id=ticket.ticket_id) }}" class="btn btn-warning btn-sm mb-2 w-100">
+                        <i class="fas fa-user-check"></i> Assign to Me
+                    </a>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('agent.update_ticket', ticket_id=ticket.ticket_id) }}">
+                    {{ update_form.hidden_tag() }}
+                    <div class="mb-2">
+                        {{ update_form.status.label(class="form-label") }}
+                        {{ update_form.status(class="form-select form-select-sm") }}
+                    </div>
+                    <div class="mb-2">
+                        {{ update_form.resolution_notes.label(class="form-label") }}
+                        {{ update_form.resolution_notes(class="form-control form-control-sm", rows="3", placeholder="Add resolution notes...") }}
+                    </div>
+                    <button type="submit" class="btn btn-success btn-sm w-100">
+                        <i class="fas fa-save"></i> Update Ticket
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Ticket Information -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-info-circle"></i> Ticket Information</h6>
+            </div>
+            <div class="card-body">
+                <p><strong>Created:</strong><br>
+                   <small class="text-muted">{{ ticket.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small></p>
+                
+                <p><strong>Last Updated:</strong><br>
+                   <small class="text-muted">{{ ticket.updated_at.strftime('%Y-%m-%d %H:%M:%S') }}</small></p>
+                
+                {% if ticket.resolved_at %}
+                    <p><strong>Resolved:</strong><br>
+                       <small class="text-muted">{{ ticket.resolved_at.strftime('%Y-%m-%d %H:%M:%S') }}</small></p>
+                {% endif %}
+                
+                {% if ticket.assigned_agent %}
+                    <p><strong>Assigned Agent:</strong><br>
+                       <small class="text-muted">Agent #{{ ticket.assigned_agent }}</small></p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Navigation -->
+        <div class="card mt-3">
+            <div class="card-body text-center">
+                <a href="{{ url_for('agent.agent_dashboard') }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <a href="{{ url_for('agent.view_all_tickets') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-list"></i> All Tickets
+                </a>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="card mt-3 bg-light">
+            <div class="card-header">
+                <h6 class="mb-0"><i class="fas fa-lightning-bolt"></i> Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                {% if ticket.urgency.value == 'urgent' %}
+                    <div class="alert alert-danger">
+                        <small><strong><i class="fas fa-fire"></i> URGENT TICKET</strong><br>
+                        This ticket requires immediate attention!</small>
+                    </div>
+                {% endif %}
+                
+                {% if ticket.category.value == 'room_maintenance' %}
+                    <small><strong>Room Maintenance Tips:</strong><br>
+                    • Check if issue affects multiple rooms<br>
+                    • Coordinate with maintenance team<br>
+                    • Update student on repair timeline</small>
+                {% elif ticket.category.value == 'power_outage' %}
+                    <small><strong>Power Outage Protocol:</strong><br>
+                    • Contact electrical team immediately<br>
+                    • Check affected areas<br>
+                    • Provide temporary solutions if possible</small>
+                {% elif ticket.category.value == 'food_quality' %}
+                    <small><strong>Food Quality Response:</strong><br>
+                    • Forward to mess management<br>
+                    • Document health concerns<br>
+                    • Follow up within 24 hours</small>
+                {% elif ticket.category.value == 'theft' %}
+                    <small><strong>Security Protocol:</strong><br>
+                    • Contact security team<br>
+                    • File incident report<br>
+                    • Coordinate with local authorities if needed</small>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
